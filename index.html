@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>East Win – Demo Login</title>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,Arial;
+  background:#070b18;
+  color:#e5e7eb;
+}
+.hidden{display:none}
+.center{
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.card{
+  background:#020617;
+  padding:22px;
+  border-radius:18px;
+  width:90%;
+  max-width:360px;
+  border:1px solid #1f2937;
+}
+h2{text-align:center;margin-bottom:14px}
+input{
+  width:100%;
+  padding:12px;
+  margin:8px 0;
+  border-radius:10px;
+  background:#020617;
+  color:#fff;
+  border:1px solid #1f2937;
+}
+button{
+  width:100%;
+  padding:12px;
+  border:none;
+  border-radius:12px;
+  background:#2563eb;
+  color:#fff;
+  font-weight:800;
+  margin-top:10px;
+}
+.link{
+  text-align:center;
+  font-size:13px;
+  color:#38bdf8;
+  margin-top:10px;
+  cursor:pointer;
+}
+
+/* ==== GAME UI (same feel) ==== */
+.header{
+  background:#020617;
+  padding:12px 14px;
+  display:flex;
+  justify-content:space-between;
+  border-bottom:1px solid #1f2937;
+}
+.page{
+  max-width:430px;
+  margin:auto;
+  padding:12px;
+  padding-bottom:90px;
+}
+.wallet{
+  background:linear-gradient(135deg,#0f172a,#020617);
+  padding:14px;
+  border-radius:14px;
+  margin-bottom:12px;
+  border:1px solid #1f2937;
+  display:flex;
+  justify-content:space-between;
+}
+.timer{
+  font-size:42px;
+  text-align:center;
+  font-weight:800;
+}
+.colors{display:flex;gap:10px}
+.colors button{
+  flex:1;
+  padding:16px;
+  border:none;
+  border-radius:14px;
+  font-weight:800;
+  color:#fff;
+}
+.green{background:#16a34a}
+.red{background:#dc2626}
+.violet{background:#7c3aed}
+.popup{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.75);
+  display:none;
+  align-items:center;
+  justify-content:center;
+}
+.pop{
+  background:#020617;
+  padding:20px;
+  border-radius:16px;
+  text-align:center;
+  width:80%;
+}
+.win{background:linear-gradient(180deg,#22c55e,#16a34a)}
+.loss{background:linear-gradient(180deg,#ef4444,#b91c1c)}
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="loginPage" class="center">
+  <div class="card">
+    <h2>EAST WIN LOGIN</h2>
+    <input id="loginUser" placeholder="Username">
+    <input id="loginPass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <div class="link" onclick="showRegister()">Create new account</div>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="registerPage" class="center hidden">
+  <div class="card">
+    <h2>REGISTER</h2>
+    <input id="regUser" placeholder="Username">
+    <input id="regPass" type="password" placeholder="Password">
+    <button onclick="register()">Register</button>
+    <div class="link" onclick="showLogin()">Back to login</div>
+  </div>
+</div>
+
+<!-- GAME -->
+<div id="gamePage" class="hidden">
+  <div class="header">
+    <div><b>EAST WIN</b></div>
+    <div id="uid"></div>
+  </div>
+
+  <div class="page">
+    <div class="wallet">
+      <div>Wallet<br><b>₹ <span id="wallet">5000</span></b></div>
+      <div>Period<br><span id="period">1001</span></div>
+    </div>
+
+    <div class="timer" id="timer">30</div>
+
+    <input id="amt" type="number" value="100">
+
+    <div class="colors">
+      <button class="green" onclick="bet('Green')">GREEN</button>
+      <button class="violet" onclick="bet('Violet')">VIOLET</button>
+      <button class="red" onclick="bet('Red')">RED</button>
+    </div>
+
+    <button style="background:#ef4444;margin-top:14px" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- POPUP -->
+<div class="popup" id="popup">
+  <div class="pop" id="popBox"></div>
+</div>
+
+<script>
+/* ===== LOGIN SYSTEM ===== */
+let users=JSON.parse(localStorage.getItem("users")||"{}");
+let currentUser=null;
+
+function showRegister(){
+  loginPage.classList.add("hidden");
+  registerPage.classList.remove("hidden");
+}
+function showLogin(){
+  registerPage.classList.add("hidden");
+  loginPage.classList.remove("hidden");
+}
+
+function register(){
+  let u=regUser.value,p=regPass.value;
+  if(!u||!p) return alert("Fill all");
+  if(users[u]) return alert("User exists");
+  users[u]={pass:p,wallet:5000,uid:"EW"+Math.floor(Math.random()*999999)};
+  localStorage.setItem("users",JSON.stringify(users));
+  alert("Registered successfully");
+  showLogin();
+}
+
+function login(){
+  let u=loginUser.value,p=loginPass.value;
+  if(!users[u]||users[u].pass!==p) return alert("Invalid login");
+  currentUser=u;
+  startGame();
+}
+
+function logout(){
+  location.reload();
+}
+
+function startGame(){
+  loginPage.classList.add("hidden");
+  registerPage.classList.add("hidden");
+  gamePage.classList.remove("hidden");
+  uid.innerText=users[currentUser].uid;
+  walletEl.innerText=users[currentUser].wallet;
+}
+
+/* ===== GAME LOGIC (DEMO) ===== */
+let walletEl=document.getElementById("wallet");
+let time=30,period=1001,betData=null;
+
+function bet(color){
+  let amt=+amtInput.value;
+  if(users[currentUser].wallet<amt) return alert("Low balance");
+  users[currentUser].wallet-=amt;
+  betData={color,amt};
+  save();
+  showPop("Bet Successfully","₹ "+amt);
+}
+
+function resolve(){
+  if(!betData) return;
+  let colors=["Green","Red","Violet"];
+  let result=colors[Math.floor(Math.random()*3)];
+  if(result===betData.color){
+    users[currentUser].wallet+=betData.amt*2;
+    showPop("YOU WIN","₹ "+betData.amt*2,"win");
+  }else{
+    showPop("SORRY","You Lost","loss");
+  }
+  betData=null;
+  save();
+}
+
+function save(){
+  walletEl.innerText=users[currentUser].wallet;
+  localStorage.setItem("users",JSON.stringify(users));
+}
+
+function showPop(t,txt,type){
+  popup.style.display="flex";
+  popBox.className="pop "+(type||"");
+  popBox.innerHTML=`<h2>${t}</h2><div>${txt}</div>`;
+  setTimeout(()=>popup.style.display="none",1600);
+}
+
+setInterval(()=>{
+  timer.innerText=--time;
+  if(time<=0){
+    time=30;
+    period++;
+    document.getElementById("period").innerText=period;
+    resolve();
+  }
+},1000);
+</script>
+
+</body>
+</html>
